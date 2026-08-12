@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframing in the Workbench: sandbox walkthrough</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --canvas: #fafaf7;
+    --card: #ffffff;
+    --rail: #f1efe9;
+    --module: #eeece5;
+    --chip: #e6e4dd;
+    --line: rgba(26,26,26,.14);
+    --fg: #1a1a1a;
+    --fg-2: #555;
+    --fg-3: #888;
+    --purple: #3c3489;
+    --green: #0f6e56;
+    --warm: #f7f0e2;
+    --radius: 10px;
+    /* semantic tokens: both themes redefine these, components never hardcode */
+    --on-accent: #ffffff;
+    --dot: #d3d0c8;
+    --you-bg: #efedff;  --you-line: #d8d3f5;  --you-fg: #241f5c;
+    --good-bg: #e7f1ed; --good-fg: #0b4d3c;
+    --warn-bg: #f7f0e2; --warn-line: rgba(216,90,48,.28); --warn-fg: #854f0b; --warn-strong: #8a3a17;
+    --bad-fg: #993c1d;
+    --hi-bg: #f5dad0;  --hi-fg: #993c1d;  --hi-line: rgba(216,90,48,.50);
+    --mid-bg: #f3e0c5; --mid-fg: #854f0b;
+    --lo-bg: #eef3f1;  --lo-fg: #0f6e56;
+    font-family: -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+    color-scheme: dark;
+    --canvas: #060a15;
+    --card: #0f1422;
+    --rail: #0b0f1b;
+    --module: #151b2b;
+    --chip: #1b2438;
+    --line: rgba(255,255,255,.13);
+    --fg: #edf1f9;
+    --fg-2: #a6afc4;
+    --fg-3: #7c87a3;
+    --purple: #aaa0ff;
+    --green: #4fc38a;
+    --warm: rgba(253,150,32,.09);
+    --on-accent: #0b0f1b;
+    --dot: #2a3348;
+    --you-bg: rgba(170,160,255,.13); --you-line: rgba(170,160,255,.32); --you-fg: #dcd7ff;
+    --good-bg: rgba(79,195,138,.12); --good-fg: #7fd6ac;
+    --warn-bg: rgba(253,150,32,.10); --warn-line: rgba(232,185,120,.30); --warn-fg: #e8b978; --warn-strong: #e8b978;
+    --bad-fg: #f0a78c;
+    --hi-bg: rgba(216,90,48,.20);  --hi-fg: #f0a78c; --hi-line: rgba(240,167,140,.45);
+    --mid-bg: rgba(253,150,32,.18); --mid-fg: #e8b978;
+    --lo-bg: rgba(79,195,138,.14);  --lo-fg: #7fd6ac;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --canvas: #060a15;
+    --card: #0f1422;
+    --rail: #0b0f1b;
+    --module: #151b2b;
+    --chip: #1b2438;
+    --line: rgba(255,255,255,.13);
+    --fg: #edf1f9;
+    --fg-2: #a6afc4;
+    --fg-3: #7c87a3;
+    --purple: #aaa0ff;
+    --green: #4fc38a;
+    --warm: rgba(253,150,32,.09);
+    --on-accent: #0b0f1b;
+    --dot: #2a3348;
+    --you-bg: rgba(170,160,255,.13); --you-line: rgba(170,160,255,.32); --you-fg: #dcd7ff;
+    --good-bg: rgba(79,195,138,.12); --good-fg: #7fd6ac;
+    --warn-bg: rgba(253,150,32,.10); --warn-line: rgba(232,185,120,.30); --warn-fg: #e8b978; --warn-strong: #e8b978;
+    --bad-fg: #f0a78c;
+    --hi-bg: rgba(216,90,48,.20);  --hi-fg: #f0a78c; --hi-line: rgba(240,167,140,.45);
+    --mid-bg: rgba(253,150,32,.18); --mid-fg: #e8b978;
+    --lo-bg: rgba(79,195,138,.14);  --lo-fg: #7fd6ac;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --canvas: #fafaf7; --card: #ffffff; --rail: #f1efe9; --module: #eeece5; --chip: #e6e4dd;
+    --line: rgba(26,26,26,.14); --fg: #1a1a1a; --fg-2: #555; --fg-3: #888;
+    --purple: #3c3489; --green: #0f6e56; --warm: #f7f0e2;
+    --on-accent: #ffffff; --dot: #d3d0c8;
+    --you-bg: #efedff;  --you-line: #d8d3f5;  --you-fg: #241f5c;
+    --good-bg: #e7f1ed; --good-fg: #0b4d3c;
+    --warn-bg: #f7f0e2; --warn-line: rgba(216,90,48,.28); --warn-fg: #854f0b; --warn-strong: #8a3a17;
+    --bad-fg: #993c1d;
+    --hi-bg: #f5dad0;  --hi-fg: #993c1d;  --hi-line: rgba(216,90,48,.50);
+    --mid-bg: #f3e0c5; --mid-fg: #854f0b;
+    --lo-bg: #eef3f1;  --lo-fg: #0f6e56;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--fg); font-size: 15px; line-height: 1.5; }
+  a { color: var(--purple); }
+
+  header.top {
+    padding: 26px clamp(16px, 4vw, 44px) 18px;
+    border-bottom: 1px solid var(--line); background: var(--card);
+  }
+  header.top h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.01em; }
+  header.top p { margin: 0; color: var(--fg-2); font-size: 14px; max-width: 70ch; }
+  header.top .meta { margin-top: 10px; font-size: 12px; color: var(--fg-3); }
+
+  .shell {
+    display: grid; grid-template-columns: 236px minmax(0,1fr) minmax(0,1fr);
+    gap: 16px; padding: 16px clamp(16px,4vw,44px) 60px; align-items: start;
+  }
+  @media (max-width: 1120px) {
+    .shell { grid-template-columns: 1fr; }
+    .rail, .stage { position: static !important; }
+  }
+
+  /* rail */
+  .rail { position: sticky; top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; }
+  .rail h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--fg-3); margin: 4px 6px 8px; font-weight: 600; }
+  .step-btn { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; width: 100%; text-align: left; background: none; border: 0; cursor: pointer; padding: 7px 8px; border-radius: 8px; font: inherit; font-size: 13px; color: var(--fg-2); }
+  .step-btn:hover { background: var(--rail); }
+  .step-btn[aria-current="true"] { background: var(--module); color: var(--fg); font-weight: 600; }
+  .step-btn .num { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; background: var(--chip); color: var(--fg-2); }
+  .step-btn[aria-current="true"] .num { background: var(--purple); color: var(--on-accent); }
+  .step-btn.done .num { background: var(--green); color: var(--on-accent); }
+  .rail .progress { margin: 10px 6px 4px; font-size: 12px; color: var(--fg-3); }
+  .track-switch { display: grid; gap: 4px; margin: 0 4px 10px; }
+  .track-switch button {
+    font: inherit; font-size: 12.5px; text-align: left; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--fg-2);
+    border-radius: 7px; padding: 6px 9px;
+  }
+  .track-switch button:hover { background: var(--rail); }
+  .track-switch button[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); color: var(--on-accent); font-weight: 600; }
+  .rail .who { margin: 2px 6px 6px; font-size: 11.5px; color: var(--fg-3); }
+
+  /* cards */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .card + .card { margin-top: 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -.01em; }
+  .card .lede { margin: 0 0 12px; color: var(--fg-2); font-size: 14px; }
+  .card ul { margin: 10px 0 0; padding-left: 18px; color: var(--fg-2); font-size: 14px; }
+  .card li { margin-bottom: 5px; }
+  .card li strong { color: var(--fg); }
+  .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--fg-3); font-weight: 600; margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
+  .kicker .tag { background: var(--module); color: var(--fg-2); border-radius: 999px; padding: 2px 8px; letter-spacing: .04em; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  code { background: var(--module); padding: 1px 5px; border-radius: 4px; }
+  .rubric { margin-top: 10px; font-size: 12.5px; color: var(--fg-2); }
+  .rubric li { margin-bottom: 3px; }
+
+  /* Claude Code app mock */
+  .app { margin-top: 12px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--card); }
+  .app .bar { display: flex; align-items: center; gap: 8px; padding: 8px 11px; background: var(--rail); border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--fg-2); }
+  .app .bar .dots { display: flex; gap: 4px; }
+  .app .bar .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--dot); display: block; }
+  .app .bar .proj { font-weight: 600; color: var(--fg); }
+  .app .bar .badge { margin-left: auto; background: var(--module); border-radius: 999px; padding: 2px 8px; font-size: 10.5px; }
+  .thread { padding: 12px; min-height: 172px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { font-size: 13.5px; line-height: 1.5; max-width: 92%; }
+  .msg.you { align-self: flex-end; background: var(--you-bg); border: 1px solid var(--you-line); color: var(--you-fg); padding: 7px 11px; border-radius: 12px 12px 3px 12px; }
+  .msg.claude { color: var(--fg); }
+  .msg.tool { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--fg-2); background: var(--rail); border-left: 2px solid var(--chip); padding: 5px 9px; border-radius: 0 6px 6px 0; }
+  .msg.ok { font-size: 12.5px; color: var(--good-fg); background: var(--good-bg); border-radius: 6px; padding: 5px 9px; }
+  .caret { display: inline-block; width: 6px; background: var(--purple); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .app .composer-mock { border-top: 1px solid var(--line); padding: 8px 11px; color: var(--fg-3); font-size: 12.5px; background: var(--canvas); }
+
+  .composer { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .chip-btn { background: var(--module); border: 1px solid var(--line); color: var(--fg); border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 13px; cursor: pointer; }
+  .chip-btn:hover { background: var(--chip); }
+  .chip-btn:disabled { opacity: .45; cursor: default; }
+  .chip-btn.primary { background: var(--purple); border-color: var(--purple); color: var(--on-accent); }
+  .chip-btn.primary:hover { filter: brightness(1.15); }
+
+  /* stage: the workbench */
+  .stage { position: sticky; top: 16px; }
+  .browser { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .browser .chrome { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--rail); border-bottom: 1px solid var(--line); }
+  .browser .chrome i { width: 9px; height: 9px; border-radius: 50%; background: var(--dot); display: block; }
+  .browser .url { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .browser .viewport { padding: 12px; min-height: 400px; background: var(--canvas); }
+  .empty { display: grid; place-items: center; min-height: 360px; color: var(--fg-3); font-size: 13px; text-align: center; padding: 0 24px; }
+
+  .wb-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .wb-toolbar .name { font-size: 12px; font-weight: 600; margin-right: 2px; }
+  .st { font-size: 10.5px; padding: 3px 9px; border-radius: 999px; background: var(--module); color: var(--fg-3); }
+  .st.on { background: var(--purple); color: var(--on-accent); }
+  .st.done { background: var(--good-bg); color: var(--good-fg); }
+  .btn-mock { margin-left: auto; font-size: 10.5px; border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; color: var(--fg-2); background: var(--card); }
+  .btn-mock.hot { background: var(--green); border-color: var(--green); color: var(--on-accent); }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pane { border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 9px; min-height: 300px; }
+  .pane .h { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-3); margin-bottom: 8px; font-weight: 600; display: flex; justify-content: space-between; }
+  .pane .hint { display: grid; place-items: center; min-height: 240px; text-align: center; color: var(--fg-3); font-size: 11.5px; padding: 0 8px; line-height: 1.5; }
+
+  /* wireframe mock bits */
+  .wf-title { font-size: 13px; font-weight: 600; margin: 0 0 2px; }
+  .wf-sub { font-size: 11px; color: var(--fg-3); margin: 0 0 9px; }
+  .wf-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+  .wf-tile { background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 8px; }
+  .wf-tile .n { font-size: 17px; font-weight: 650; line-height: 1.1; }
+  .wf-tile .l { font-size: 10px; color: var(--fg-3); }
+  .wf-tile.urgent { border-color: var(--hi-line); background: var(--hi-bg); }
+  .wf-tile.urgent .n, .wf-tile.urgent .l { color: var(--hi-fg); }
+  .wf-table { margin-top: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .wf-tr { display: grid; grid-template-columns: 1.3fr 1fr .7fr; gap: 6px; padding: 6px 8px; font-size: 11px; border-top: 1px solid var(--line); }
+  .wf-tr:first-child { border-top: 0; background: var(--rail); font-weight: 600; font-size: 9.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--fg-3); }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 7px; font-size: 10px; }
+  .pill.hi { background: var(--hi-bg); color: var(--hi-fg); }
+  .pill.mid { background: var(--mid-bg); color: var(--mid-fg); }
+  .pill.lo { background: var(--lo-bg); color: var(--lo-fg); }
+  .skeleton { background: var(--module); border-radius: 5px; height: 9px; margin-bottom: 6px; }
+  .skeleton.w60 { width: 60%; } .skeleton.w40 { width: 40%; } .skeleton.w80 { width: 80%; }
+
+  .cl-item { display: grid; grid-template-columns: 15px 1fr auto; gap: 7px; align-items: start; padding: 6px 0; border-top: 1px solid var(--line); font-size: 11.5px; }
+  .cl-item:first-of-type { border-top: 0; }
+  .box { width: 13px; height: 13px; border: 1.5px solid var(--fg-3); border-radius: 3px; margin-top: 2px; }
+  .box.on { background: var(--green); border-color: var(--green); position: relative; }
+  .box.on::after { content: "✓"; color: var(--on-accent); font-size: 9px; position: absolute; left: 2px; top: -3px; }
+  .box.flag { background: var(--warn-bg); border-color: var(--warn-strong); }
+  .owner { font-size: 10px; color: var(--fg-3); background: var(--module); border-radius: 999px; padding: 1px 7px; height: fit-content; }
+
+  /* coach */
+  .coach textarea { width: 100%; min-height: 74px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font: inherit; font-size: 14px; background: var(--canvas); color: var(--fg); }
+  .coach textarea:focus { outline: 2px solid var(--purple); outline-offset: 1px; }
+  .verdict { margin-top: 10px; font-size: 13.5px; border-radius: 8px; padding: 10px 12px; display: none; }
+  .verdict.show { display: block; }
+  .verdict.good { background: var(--good-bg); color: var(--good-fg); }
+  .verdict.work { background: var(--warn-bg); color: var(--warn-fg); }
+  .verdict b { display: block; margin-bottom: 3px; }
+  .verdict ul { margin: 6px 0 0; padding-left: 17px; font-size: 13px; }
+
+  .nav { display: flex; gap: 8px; margin-top: 14px; }
+  .chip-btn:focus-visible, .step-btn:focus-visible, .track-switch button:focus-visible {
+    outline: 2px solid var(--purple); outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+  .rules { background: var(--warm); border-color: var(--warn-line); }
+  .rules h3 { color: var(--warn-strong); }
+  footer.foot { padding: 0 clamp(16px,4vw,44px) 50px; color: var(--fg-3); font-size: 12.5px; max-width: 100ch; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1 id="pageTitle">Design a new screen in the Workbench</h1>
+  <p id="pageLede">You describe the screen. Claude builds it. The Workbench shows your version and the developer's version side by side until they match, then the screen ships.</p>
+  <p class="meta">Sandbox: every button here is a simulation. Nothing you click writes a file or touches the real project. Works the same whether you use the Claude Code app or the terminal. The app is shown here.</p>
+</header>
+
+<div class="shell">
+
+  <nav class="rail" aria-label="Steps">
+    <h2 id="railHead">Which are you doing?</h2>
+    <div class="track-switch" id="trackSwitch">
+      <button data-track="new">New screen</button>
+      <button data-track="change">Change an existing one</button>
+    </div>
+    <div id="rail"></div>
+    <p class="progress" id="progress">Step 1 of 9</p>
+    <p class="who">Green ticks mark steps you have played.</p>
+  </nav>
+
+  <main>
+    <section class="card" id="stepCard">
+      <div class="kicker"><span id="stepKicker">Step 1</span><span class="tag" id="stepTag"></span></div>
+      <h3 id="stepTitle"></h3>
+      <p class="lede" id="stepLede"></p>
+      <div id="stepBody"></div>
+
+      <div class="app" id="app" hidden>
+        <div class="bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="proj">landvault-shell</span>
+          <span class="badge">Claude Code</span>
+        </div>
+        <div class="thread" id="thread"></div>
+        <div class="composer-mock">Type a message…</div>
+      </div>
+
+      <div class="composer" id="composer"></div>
+
+      <div class="nav">
+        <button class="chip-btn" id="prevBtn">Back</button>
+        <button class="chip-btn primary" id="nextBtn">Next step</button>
+      </div>
+    </section>
+
+    <section class="card coach" id="coachCard" hidden>
+      <div class="kicker"><span>Practice</span></div>
+      <h3>Write the change request yourself</h3>
+      <p class="lede">Type what you would say to Claude about the draft. You get scored on the three things every workable request has.</p>
+      <textarea id="coachInput" placeholder="e.g. On the new screen, the risk column is the reason anyone opens it, so move it next to the field name and show it first."></textarea>
+      <div class="composer">
+        <button class="chip-btn primary" id="coachBtn">Check my request</button>
+        <button class="chip-btn" id="coachExample">Show a strong example</button>
+      </div>
+      <div class="verdict" id="verdict"></div>
+      <ul class="rubric">
+        <li><strong>Name the thing.</strong> Which block, which column, which tile.</li>
+        <li><strong>Say what should be true after.</strong> An outcome, not a style word.</li>
+        <li><strong>Skip taste words.</strong> "nicer", "cleaner", "modern", "pop" tell Claude nothing.</li>
+      </ul>
+    </section>
+  </main>
+
+  <aside class="stage">
+    <div class="browser">
+      <div class="chrome"><i></i><span class="url" id="stageUrl">about:blank</span></div>
+      <div class="viewport" id="stage"></div>
+    </div>
+    <p class="rubric" id="stageNote" style="padding: 0 2px"></p>
+  </aside>
+
+</div>
+
+<footer class="foot">
+  Real files behind this: <code>design/workbench/workbench.json</code> (which screen is active),
+  <code>design/workbench/wireframes/{name}/index.html</code> (your screen),
+  <code>HANDOFF.md</code> (the why), <code>checklist.json</code> (the gaps).
+  Written guides: <code>design/workbench/README.md</code> and <code>design/workbench/DEV-GUIDE.md</code>.
+</footer>
+
+<script>
+/* ───────────────────────── stage fragments ───────────────────────── */
+
+const TOOLBAR = (statusIdx, btn) => {
+  const names = ['wireframing', 'ready for review', 'converging', 'approved'];
+  return `<div class="wb-toolbar">
+    <span class="name">field-attention</span>
+    ${names.map((n, k) => `<span class="st ${k === statusIdx ? 'on' : (k < statusIdx ? 'done' : '')}">${n}</span>`).join('')}
+    ${btn ? `<span class="btn-mock ${btn.hot ? 'hot' : ''}">${btn.label}</span>` : ''}
+  </div>`;
+};
+
+const WF_V1 = `
+  <p class="wf-title">Fields needing attention</p>
+  <p class="wf-sub">Week of 11 August</p>
+  <div class="wf-row">
+    <div class="wf-tile"><div class="n">4</div><div class="l">Urgent</div></div>
+    <div class="wf-tile"><div class="n">11</div><div class="l">Monitor</div></div>
+    <div class="wf-tile"><div class="n">38</div><div class="l">Healthy</div></div>
+  </div>
+  <div class="wf-table">
+    <div class="wf-tr"><span>Field</span><span>Issue</span><span>Risk</span></div>
+    <div class="wf-tr"><span>North Bench</span><span>Low potassium</span><span><span class="pill hi">High</span></span></div>
+    <div class="wf-tr"><span>Creek 12</span><span>Pathogen signal</span><span><span class="pill hi">High</span></span></div>
+    <div class="wf-tr"><span>Sandhill</span><span>pH drift</span><span><span class="pill mid">Medium</span></span></div>
+    <div class="wf-tr"><span>Long Acre</span><span>On plan</span><span><span class="pill lo">Low</span></span></div>
+  </div>`;
+
+const WF_V2 = `
+  <p class="wf-title">Fields needing attention</p>
+  <p class="wf-sub">Week of 11 August</p>
+  <div class="wf-row" style="grid-template-columns:1.6fr 1fr 1fr">
+    <div class="wf-tile urgent"><div class="n">4</div><div class="l">fields urgent</div></div>
+    <div class="wf-tile"><div class="n">11</div><div class="l">Monitor</div></div>
+    <div class="wf-tile"><div class="n">38</div><div class="l">Healthy</div></div>
+  </div>
+  <div class="wf-table">
+    <div class="wf-tr"><span>Field</span><span>Issue</span><span>Risk</span></div>
+    <div class="wf-tr"><span>North Bench</span><span>Low potassium</span><span><span class="pill hi">High</span></span></div>
+    <div class="wf-tr"><span>Creek 12</span><span>Pathogen signal</span><span><span class="pill hi">High</span></span></div>
+    <div class="wf-tr"><span>Sandhill</span><span>pH drift</span><span><span class="pill mid">Medium</span></span></div>
+    <div class="wf-tr"><span>Long Acre</span><span>On plan</span><span><span class="pill lo">Low</span></span></div>
+  </div>`;
+
+const BUILD_HALF = `
+  <p class="wf-title">Fields needing attention</p>
+  <p class="wf-sub">Week of 11 August</p>
+  <div class="wf-row">
+    <div class="wf-tile"><div class="n">4</div><div class="l">Urgent</div></div>
+    <div class="wf-tile"><div class="n">11</div><div class="l">Monitor</div></div>
+    <div class="wf-tile"><div class="n">38</div><div class="l">Healthy</div></div>
+  </div>
+  <div class="wf-table">
+    <div class="wf-tr"><span>Field</span><span>Issue</span><span>Risk</span></div>
+    <div class="wf-tr"><span>North Bench</span><span>Low potassium</span><span><span class="pill hi">High</span></span></div>
+    <div class="wf-tr"><span>Creek 12</span><span>Pathogen signal</span><span><span class="pill hi">High</span></span></div>
+  </div>
+  <div style="margin-top:8px"><div class="skeleton w80"></div><div class="skeleton w60"></div></div>`;
+
+const BUILD_DONE = WF_V2;
+
+const S_APP_EMPTY = `<div class="empty">The Workbench opens in your browser once a screen is active.<br>Nothing is active yet.</div>`;
+
+const S_NEW = TOOLBAR(0, null) + `<div class="split">
+  <div class="pane"><div class="h"><span>Your screen</span><span>draft 1</span></div>${WF_V1}</div>
+  <div class="pane"><div class="h"><span>The build</span></div>
+    <div class="hint">No component yet.<br>The developer has not started.<br><br>This side fills in on its own once they do.</div></div>
+</div>`;
+
+const S_V2 = TOOLBAR(0, null) + `<div class="split">
+  <div class="pane"><div class="h"><span>Your screen</span><span>draft 2</span></div>${WF_V2}</div>
+  <div class="pane"><div class="h"><span>The build</span></div>
+    <div class="hint">No component yet.<br>The developer has not started.</div></div>
+</div>`;
+
+const S_READY = TOOLBAR(1, null) + `<div class="split">
+  <div class="pane"><div class="h"><span>Your screen</span><span>draft 2</span></div>${WF_V2}</div>
+  <div class="pane"><div class="h"><span>The build</span><span>in progress</span></div>${BUILD_HALF}</div>
+</div>`;
+
+const S_CONVERGE = TOOLBAR(2, null) + `<div class="split">
+  <div class="pane"><div class="h"><span>Your screen</span></div>${WF_V2}</div>
+  <div class="pane"><div class="h"><span>Checklist</span><span>3 of 5</span></div>
+    <div class="cl-item"><span class="box on"></span><span>Urgent tile reads first: wider, count before label</span><span class="owner">dev</span></div>
+    <div class="cl-item"><span class="box on"></span><span>Risk pills use the shared level colours</span><span class="owner">both</span></div>
+    <div class="cl-item"><span class="box on"></span><span>Table keeps four columns at Large text size</span><span class="owner">dev</span></div>
+    <div class="cl-item"><span class="box"></span><span>Empty state when nothing is urgent</span><span class="owner">designer</span></div>
+    <div class="cl-item"><span class="box flag"></span><span>Week picker: no component covers this yet</span><span class="owner">dev</span></div>
+  </div>
+</div>`;
+
+const S_HANDOFF = TOOLBAR(2, null) + `<div class="split">
+  <div class="pane"><div class="h"><span>Your screen</span></div>${WF_V2}</div>
+  <div class="pane" style="font-size:11.5px;line-height:1.55">
+    <div class="h"><span>HANDOFF.md</span></div>
+    <p style="margin:0 0 6px"><strong># Handoff: field-attention</strong></p>
+    <p style="margin:0 0 2px"><strong>Job to be done</strong></p>
+    <p style="margin:0 0 8px;color:var(--fg-2)">A farm manager opens Monday morning and needs the four fields that will cost money this week, not all 53.</p>
+    <p style="margin:0 0 2px"><strong>Assumptions</strong></p>
+    <p style="margin:0 0 8px;color:var(--warn-fg)">⚠️ Unvalidated: managers plan on a calendar week, not a rolling 30 days.</p>
+    <p style="margin:0 0 2px"><strong>Decisions &amp; rationale</strong></p>
+    <p style="margin:0;color:var(--fg-2)">The urgent tile is wider because it is the only one that changes what someone does today. Risk sits in a table, not a chart, because the next action is opening one field.</p>
+  </div>
+</div>`;
+
+const S_APPROVED = TOOLBAR(3, { label: 'Graduate', hot: true }) + `<div class="split">
+  <div class="pane"><div class="h"><span>Your screen</span><span>approved</span></div>${WF_V2}</div>
+  <div class="pane"><div class="h"><span>The build</span><span>approved</span></div>${BUILD_DONE}</div>
+</div>`;
+
+const S_SHIPPED = `<div class="wb-toolbar"><span class="name">field-attention</span><span class="st done">graduated</span></div>
+  <div class="pane" style="display:grid;place-items:center;min-height:330px;text-align:center">
+    <div>
+      <p style="font-size:30px;margin:0 0 8px">✓</p>
+      <p style="margin:0 0 6px;font-weight:600">Shipped</p>
+      <p style="margin:0;color:var(--fg-2);font-size:12px;max-width:36ch">The screen is in the product. Your wireframe, handoff and checklist moved to <span class="mono">live-component-wireframes/</span> and stay there for good.</p>
+    </div>
+  </div>`;
+
+/* ───────────────────────── steps ───────────────────────── */
+
+const STEPS_NEW = [
+{
+  nav: "How a new screen works",
+  tag: "Read",
+  title: "Two versions of the screen, side by side, until they match",
+  lede: "The Workbench is one page split down the middle. Your screen on the left, the developer's build on the right.",
+  body: `<ul>
+    <li><strong>You describe the screen.</strong> Claude writes it as a standalone page you can open in a browser.</li>
+    <li><strong>The developer builds it</strong> for real, in the product.</li>
+    <li><strong>The Workbench shows both</strong> and keeps a checklist of every difference.</li>
+    <li><strong>When you both tick approve,</strong> one button moves the screen into the product.</li>
+  </ul>
+  <p class="rubric">You never open a code editor. You talk to Claude, then look at the two panes.</p>`,
+  url: "http://localhost:5173/design/workbench",
+  stage: S_APP_EMPTY,
+  note: "The left pane is yours. Nobody edits it but you.",
+},
+{
+  nav: "Open the project",
+  tag: "Do",
+  title: "Open the folder in the Claude Code app and say you are starting",
+  lede: "No terminal needed. Open the app, pick the landvault-shell folder, and type one sentence.",
+  body: `<ul>
+    <li>The app runs the setup commands for you. You see them go past; you do not type them.</li>
+    <li>Claude pulls in the team's latest work first, so you are never designing against a stale version.</li>
+    <li>If that sync hits a conflict, Claude stops and tells you to get David. Stopping is the correct outcome.</li>
+  </ul>
+  <p class="rubric">Terminal users type <code>claude</code> in the project folder and get the identical conversation.</p>`,
+  prompt: "I'm starting a design session. I want to design a new screen.",
+  reply: [
+    ["tool", "git fetch origin staging"],
+    ["ok", "Checked staging, you're on the latest version. Ready to start."],
+    ["tool", "VITE_WORKBENCH=true npm run dev"],
+    ["claude", "The Workbench is running at localhost:5173/design/workbench. What is the new screen for?"],
+  ],
+  url: "http://localhost:5173/design/workbench",
+  stage: S_APP_EMPTY,
+  note: "The Workbench page is empty until a screen is active. That comes next.",
+},
+{
+  nav: "Describe the screen",
+  tag: "Do",
+  title: "Say who opens it and what they decide",
+  lede: "Give Claude a person, a moment and a decision. Leave out columns, colours and spacing.",
+  body: `<ul>
+    <li><strong>Person and moment:</strong> a farm manager, Monday morning.</li>
+    <li><strong>The decision:</strong> which fields need attention this week.</li>
+    <li>Claude asks one question when the request is ambiguous. Ten seconds of answering saves a wrong draft.</li>
+  </ul>
+  <p class="rubric">Claude creates the screen's folder, writes the page, and points the Workbench at it. Three files, one sentence from you.</p>`,
+  prompt: "A new screen a farm manager opens on Monday, to see which fields need attention this week.",
+  reply: [
+    ["claude", "One question: is \"this week\" the calendar week, or the next 7 days rolling?"],
+    ["you2", "Calendar week."],
+    ["tool", "Created design/workbench/wireframes/field-attention/index.html"],
+    ["tool", "Created design/workbench/wireframes/field-attention/HANDOFF.md"],
+    ["tool", "workbench.json → active: \"field-attention\", status: \"wireframing\""],
+    ["claude", "Refresh the Workbench. Three counts at the top, then the fields that need action, worst first."],
+  ],
+  url: "http://localhost:5173/design/workbench",
+  stage: S_NEW,
+  note: "The right pane says no component yet. On a new screen that is correct, not an error.",
+},
+{
+  nav: "React to the draft",
+  tag: "Do",
+  title: "Point at one thing and say what should be true",
+  lede: "The draft is meant to be wrong in useful ways. Your reaction is the design work.",
+  body: `<p class="rubric" style="margin-bottom:10px">Compare these two:</p>
+  <ul>
+    <li style="color:var(--warn-strong)"><strong>Weak:</strong> "Make the top section nicer."</li>
+    <li style="color:var(--good-fg)"><strong>Strong:</strong> "The three tiles are equal weight, but urgent is the only one that changes what I do today. Make it wider and put the count before the label."</li>
+  </ul>
+  <p class="rubric">Say it as if the screen were printed on the table between you. That sentence is the message.</p>`,
+  prompt: "The three tiles are equal weight, but urgent is the only one that changes what I do today. Make it wider, colour it, and put the count before the label.",
+  reply: [
+    ["tool", "Edited design/workbench/wireframes/field-attention/index.html"],
+    ["claude", "Urgent is now 1.6× the width of the others and uses the existing urgent colour, so it does not invent a new red."],
+    ["claude", "Refresh the left pane. Say the word and I'll do the same for the table."],
+  ],
+  url: "http://localhost:5173/design/workbench",
+  stage: S_V2,
+  coach: true,
+  note: "Claude reuses colours the product already has. Ask explicitly if you want a new one.",
+},
+{
+  nav: "Check it holds up",
+  tag: "Check",
+  title: "Two text sizes, and the screens next to it",
+  lede: "A layout that only works at one text size is not finished. Check both before you hand it over.",
+  body: `<ul>
+    <li><strong>Medium and Large.</strong> Ask Claude to show the screen at both. Text grows; the layout must not break.</li>
+    <li><strong>Against its neighbours.</strong> The review hub lists all 28 existing screens. Borrow their patterns and yours survives review with fewer changes.</li>
+    <li><strong>Full size.</strong> Open your screen in its own tab when the split pane is too narrow to judge.</li>
+  </ul>`,
+  prompt: "Show me the screen at Large text, and open the review hub so I can compare it with the dashboard.",
+  reply: [
+    ["tool", "Opening field-attention at Large text size"],
+    ["claude", "At Large the table still fits four columns. Nothing is cut."],
+    ["tool", "Opening design/workbench/wireframes/review-hub.html"],
+    ["claude", "The hub lists all 28 screens, light and dark. Yours is at the bottom."],
+  ],
+  url: "http://localhost:5173/design/workbench/wireframes/review-hub.html",
+  stage: `<p class="wf-title">LandVault wireframes: review hub</p>
+    <p class="wf-sub">28 screens, light and dark</p>
+    <div class="wf-table">
+      <div class="wf-tr" style="grid-template-columns:1fr auto"><span>Dashboard</span><span style="color:var(--purple)">light · dark</span></div>
+      <div class="wf-tr" style="grid-template-columns:1fr auto"><span>Orders</span><span style="color:var(--purple)">light · dark</span></div>
+      <div class="wf-tr" style="grid-template-columns:1fr auto"><span>Account detail</span><span style="color:var(--purple)">light · dark</span></div>
+      <div class="wf-tr" style="grid-template-columns:1fr auto"><span>Product catalog</span><span style="color:var(--purple)">light · dark</span></div>
+      <div class="wf-tr" style="grid-template-columns:1fr auto;background:var(--module)"><span><strong>Fields needing attention</strong></span><span style="color:var(--purple)">light</span></div>
+    </div>
+    <p class="rubric" style="padding:0 2px">New screens join the same list once they ship.</p>`,
+  note: "Copying an existing pattern is not a compromise. It is how the product stays one product.",
+},
+{
+  nav: "Hand it to the developer",
+  tag: "Do",
+  title: "Mark it ready for review",
+  lede: "This is the signal that turns your screen into someone's build task.",
+  body: `<ul>
+    <li>Until you mark it ready, the developer waits. <strong>wireframing</strong> means you are still drafting.</li>
+    <li>Once they start, the right pane fills in on its own every time they save.</li>
+    <li>Your screen stays exactly as you left it. Nobody edits the left pane but you.</li>
+  </ul>
+  <p class="rubric">Changed your mind after handing over? Say so. Claude puts it back to drafting.</p>`,
+  prompt: "I'm happy with this. Mark it ready for review.",
+  reply: [
+    ["tool", "workbench.json → status: \"ready-for-review\""],
+    ["ok", "Marked ready. The developer picks it up on their next open."],
+    ["claude", "They'll build it in the product and the right pane will start filling in. Watch that side for differences."],
+  ],
+  url: "http://localhost:5173/design/workbench",
+  stage: S_READY,
+  note: "Half a screen on the right is normal mid-build. Judge it when they say it is done.",
+},
+{
+  nav: "List the differences",
+  tag: "Do",
+  title: "The checklist turns a difference into work",
+  lede: "Each item is one thing to converge. Every item has an owner and a state.",
+  body: `<ul>
+    <li><strong>Owner</strong>: you, the developer, or both.</li>
+    <li><strong>State</strong>: pending, matched, or needs component.</li>
+    <li><strong>Needs component</strong> means nothing in the product covers your idea yet. It is the strongest signal you can send: it books new work instead of a tweak.</li>
+  </ul>
+  <p class="rubric">Dictate the items to Claude. They land in the file the developer already has open. A checklist item outlives the conversation; a chat message does not.</p>`,
+  prompt: "Checklist: urgent tile reads first, risk pills use the shared colours, table keeps four columns at Large text, empty state when nothing is urgent, and the week picker has no component yet.",
+  reply: [
+    ["tool", "Wrote design/workbench/field-attention/checklist.json"],
+    ["ok", "5 items. 3 already match the build."],
+    ["claude", "The week picker is flagged \"needs component\". That books new work rather than a tweak."],
+  ],
+  url: "http://localhost:5173/design/workbench",
+  stage: S_CONVERGE,
+  note: "Three ticked, one yours, one flagged as missing. That is a healthy list, not a failing one.",
+},
+{
+  nav: "Write the why",
+  tag: "Do",
+  title: "The handoff carries your reasoning and your guesses",
+  lede: "Your screen shows what. The handoff says why, and which parts are assumptions.",
+  body: `<ul>
+    <li><strong>Job to be done</strong>: the person, the moment, the decision.</li>
+    <li><strong>Assumptions</strong>: every guess flagged unvalidated, so nobody treats it as fact.</li>
+    <li><strong>Decisions and rationale</strong>: why each block exists.</li>
+  </ul>
+  <p class="rubric">Talk it through and Claude drafts it. Then read it back and correct any rationale that is Claude's rather than yours.</p>`,
+  prompt: "Write the handoff. The job is Monday triage. I'm assuming a calendar week is the right window. That's a guess, not a fact.",
+  reply: [
+    ["tool", "Wrote design/workbench/wireframes/field-attention/HANDOFF.md"],
+    ["claude", "Flagged the weekly window as unvalidated so it gets tested with customers before anyone builds around it."],
+    ["claude", "Reading it back: the reason for the wider urgent tile is yours. Correct me if I got any of it wrong."],
+  ],
+  url: "http://localhost:5173/design/workbench",
+  stage: S_HANDOFF,
+  note: "An unflagged assumption becomes a fact within a week. Flag it.",
+},
+{
+  nav: "Approve and ship",
+  tag: "Do",
+  title: "Both tick approve, one button ships it",
+  lede: "Four states run the whole thing. You control the first two.",
+  body: `<ul>
+    <li><strong>wireframing</strong>: you are drafting. Nobody builds.</li>
+    <li><strong>ready for review</strong>: your signal to the developer.</li>
+    <li><strong>converging</strong>: side by side, checklist driving the detail.</li>
+    <li><strong>approved</strong>: you both ticked. Graduate moves the screen into the product.</li>
+  </ul>
+  <p class="rubric">Approvals are reversible. Unticking yours does not throw the session away.</p>`,
+  prompt: "The build matches now. Approve it from my side.",
+  reply: [
+    ["tool", "workbench.json → status: \"approved-jack\""],
+    ["claude", "Your approval is in. The developer's came in this morning, so it is now approved on both sides."],
+    ["tool", "Graduate → moved the component into the product"],
+    ["ok", "Shipped. Your screen, handoff and checklist moved to live-component-wireframes/field-attention/."],
+    ["claude", "Nothing was deleted. Reopening it later restores your version as the starting point."],
+  ],
+  url: "http://localhost:5173/design/workbench",
+  stage: S_SHIPPED,
+  rules: true,
+  note: "The record of why the screen looks like this outlives everyone who was in the room.",
+},
+];
+
+/* ─────────────────── track 2: change an existing screen ─────────────────── */
+
+const ORDERS = (dark) => {
+  const bg = dark ? '#17161c' : 'var(--card)';
+  const line = dark ? 'rgba(255,255,255,.14)' : 'var(--line)';
+  const fg = dark ? '#ece9f2' : 'var(--fg)';
+  const dim = dark ? '#9a95a8' : 'var(--fg-3)';
+  const head = dark ? '#211f28' : 'var(--rail)';
+  return `<div style="background:${dark ? '#0f0e13' : 'transparent'};padding:${dark ? '8px' : '0'};border-radius:7px">
+    <p class="wf-title" style="color:${fg}">Orders</p>
+    <p class="wf-sub" style="color:${dim}">142 orders</p>
+    <div style="background:${bg};border:1px solid ${line};border-radius:7px;overflow:hidden">
+      <div class="wf-tr" style="grid-template-columns:1.1fr 1fr .8fr;background:${head};color:${dim};border:0">
+        <span>Order</span><span>Account</span><span>Status</span></div>
+      <div class="wf-tr" style="grid-template-columns:1.1fr 1fr .8fr;border-top:1px solid ${line};color:${fg}">
+        <span>ORD-4471</span><span>Kestrel Farms</span><span><span class="pill lo">Complete</span></span></div>
+      <div class="wf-tr" style="grid-template-columns:1.1fr 1fr .8fr;border-top:1px solid ${line};color:${fg}">
+        <span>ORD-4470</span><span>Two Rivers</span><span><span class="pill mid">In lab</span></span></div>
+      <div class="wf-tr" style="grid-template-columns:1.1fr 1fr .8fr;border-top:1px solid ${line};color:${fg}">
+        <span>ORD-4468</span><span>Halden Estate</span><span><span class="pill hi">Action</span></span></div>
+    </div>
+  </div>`;
+};
+
+const ORDERS_FIXED = (dark) => ORDERS(dark)
+  .replace('<span>Status</span>', '<span>Status</span>')
+  .replace(/142 orders/, '142 orders · sorted by status');
+
+const C_LIST = `<div class="wb-toolbar"><span class="name">28 screens on file</span></div>
+  <div class="wf-table">
+    <div class="wf-tr" style="grid-template-columns:1fr auto"><span>light-mode/dashboard</span><span style="color:var(--purple)">yours to edit</span></div>
+    <div class="wf-tr" style="grid-template-columns:1fr auto;background:var(--module)"><span><strong>light-mode/orders</strong></span><span style="color:var(--purple)">yours to edit</span></div>
+    <div class="wf-tr" style="grid-template-columns:1fr auto"><span>light-mode/account-detail</span><span style="color:var(--purple)">yours to edit</span></div>
+    <div class="wf-tr" style="grid-template-columns:1fr auto"><span>light-mode/components</span><span style="color:var(--warn-fg)">generated, ask first</span></div>
+    <div class="wf-tr" style="grid-template-columns:1fr auto"><span>light-mode/results-chemistry</span><span style="color:var(--warn-fg)">generated, ask first</span></div>
+    <div class="wf-tr" style="grid-template-columns:1fr auto"><span>dark-mode/&lt;every slug&gt;</span><span style="color:var(--fg-3)">the twin of each</span></div>
+  </div>
+  <p class="rubric" style="padding:0 2px">Generated screens are rebuilt by a script. Editing one by hand gets overwritten.</p>`;
+
+const C_LOADED = TOOLBAR(0, null).replace('field-attention', 'light-mode/orders') + `<div class="split">
+  <div class="pane"><div class="h"><span>The screen on file</span><span>light</span></div>${ORDERS(false)}</div>
+  <div class="pane"><div class="h"><span>The live version</span></div>
+    <div class="hint">Orders already ships.<br>The right pane shows what people use today.<br><br>Your change has to survive the comparison.</div></div>
+</div>`;
+
+const C_CHANGED = TOOLBAR(0, null).replace('field-attention', 'light-mode/orders') + `<div class="split">
+  <div class="pane"><div class="h"><span>The screen on file</span><span>edited</span></div>${ORDERS_FIXED(false)}</div>
+  <div class="pane"><div class="h"><span>The live version</span><span>unchanged</span></div>${ORDERS(false)}</div>
+</div>`;
+
+const C_TWIN = `<div class="wb-toolbar"><span class="name">light-mode/orders</span><span class="st done">edited</span><span class="name" style="margin-left:8px">dark-mode/orders</span><span class="st done">edited</span></div>
+  <div class="split">
+    <div class="pane"><div class="h"><span>Light</span></div>${ORDERS_FIXED(false)}</div>
+    <div class="pane" style="background:#0f0e13;border-color:rgba(255,255,255,.14)"><div class="h" style="color:#9a95a8"><span>Dark</span></div>${ORDERS_FIXED(true)}</div>
+  </div>
+  <p class="rubric" style="padding:0 2px">Two files, one change. The dark twin does not update itself.</p>`;
+
+const C_GATE = `<div class="wb-toolbar"><span class="name">Checks on light-mode/orders</span><span class="st done">full run</span></div>
+  <div class="pane" style="font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.9;min-height:280px">
+    <div style="color:var(--green)">✓ accessibility, light, Medium: 0 problems</div>
+    <div style="color:var(--green)">✓ accessibility, light, Large: 0 problems</div>
+    <div style="color:var(--green)">✓ accessibility, dark, Medium: 0 problems</div>
+    <div style="color:var(--green)">✓ accessibility, dark, Large: 0 problems</div>
+    <div style="color:var(--green)">✓ C1 no text cut off</div>
+    <div style="color:var(--green)">✓ C2 table fits, then scrolls</div>
+    <div style="color:var(--bad-fg)">✗ C4 status column clipped at Large, dark</div>
+    <div style="color:var(--green)">✓ C5–C8 pass</div>
+    <div style="margin-top:8px;color:var(--fg-2)">7 of 8 checks pass. 1 to fix.</div>
+  </div>`;
+
+const C_DONE = TOOLBAR(1, null).replace('field-attention', 'light-mode/orders') + `<div class="split">
+  <div class="pane"><div class="h"><span>Light</span><span>fixed</span></div>${ORDERS_FIXED(false)}</div>
+  <div class="pane" style="font-size:11.5px;line-height:1.55"><div class="h"><span>HANDOFF.md</span><span>new section</span></div>
+    <p style="margin:0 0 4px"><strong>§61 · 11 August: status column</strong></p>
+    <p style="margin:0 0 8px;color:var(--fg-2)">Sorted by status by default. Status is the reason anyone opens Orders; alphabetical order buried the three that need action.</p>
+    <p style="margin:0 0 4px"><strong>For the developer</strong></p>
+    <p style="margin:0;color:var(--fg-2)">Port to <span class="mono">src/components/Orders</span>. Checked at both text sizes, light and dark. C4 clipping fixed by giving the status column its own width.</p>
+  </div>
+</div>`;
+
+const STEPS_CHANGE = [
+{
+  nav: "What already exists",
+  tag: "Read",
+  title: "28 screens are already on file, and every one has a dark twin",
+  lede: "Changing an existing screen is the same loop as a new one, with two extra obligations: the twin and the checks.",
+  body: `<ul>
+    <li><strong>Every screen has a slug</strong> like <code>light-mode/orders</code>. That is how you name it to Claude.</li>
+    <li><strong>Every screen has a dark twin</strong> at <code>dark-mode/orders</code>. It is a separate file. It does not update itself.</li>
+    <li><strong>Some screens are generated</strong> by a script from other files. Editing those by hand gets overwritten. Ask Claude before you change one.</li>
+    <li><strong>These screens already ship.</strong> Your change is a proposal against something people use today.</li>
+  </ul>`,
+  url: "http://localhost:5173/design/workbench",
+  stage: C_LIST,
+  note: "Ask Claude \"which screens can I edit?\" and it tells you which are generated.",
+},
+{
+  nav: "Open the one you want",
+  tag: "Do",
+  title: "Name the screen, Claude loads it",
+  lede: "Say the screen in plain words. Claude finds the slug and points the Workbench at it.",
+  body: `<ul>
+    <li><strong>Already has a wireframe:</strong> it opens as it is. Most screens are here.</li>
+    <li><strong>Shipped and filed away:</strong> Claude copies it back out of <code>live-component-wireframes/</code> so you can edit it. The filed copy stays put.</li>
+    <li><strong>Never had a wireframe:</strong> Claude rebuilds one from the live screen, so you have something to draw on.</li>
+  </ul>
+  <p class="rubric">Ask for a screenshot of the live version first. That is your before, and you will want it when you write the handoff.</p>`,
+  prompt: "I want to change the Orders screen. Load it and show me the live version too.",
+  reply: [
+    ["tool", "workbench.json → active: \"light-mode/orders\", status: \"wireframing\""],
+    ["ok", "Loaded. It already had a wireframe, so nothing was restored or rebuilt."],
+    ["tool", "Screenshot of the live Orders screen saved as your before"],
+    ["claude", "Left pane is the screen on file. What should be different?"],
+  ],
+  url: "http://localhost:5173/design/workbench",
+  stage: C_LOADED,
+  note: "The pointer to this screen is yours alone. It is not committed, so nobody else's Workbench moves.",
+},
+{
+  nav: "Change one thing",
+  tag: "Do",
+  title: "One change at a time, with the reason attached",
+  lede: "On an existing screen the reason matters more than on a new one. Someone chose the current behaviour.",
+  body: `<ul>
+    <li><strong>Say what is wrong now,</strong> not only what you want instead. "Alphabetical buries the three that need action."</li>
+    <li><strong>Change one thing per round.</strong> Two at once and you cannot tell which one broke the checks.</li>
+    <li><strong>Expect Claude to push back</strong> when the current behaviour was a deliberate fix. Ask why, then decide.</li>
+  </ul>
+  <p class="rubric">Claude copies real markup into these screens on purpose. Anything you change on top gets marked as a deliberate difference, so the developer can see it is yours and not drift.</p>`,
+  prompt: "Orders is sorted alphabetically, which buries the three that need action. Sort by status by default, action first.",
+  reply: [
+    ["claude", "Worth knowing: the status column was widened in a fix last month, so I'll keep that width rather than undo it."],
+    ["tool", "Edited design/workbench/wireframes/light-mode/orders/index.html"],
+    ["tool", "Marked the sort change as a deliberate difference from the live screen"],
+    ["claude", "Done in light. The dark twin is still on the old sort. Want me to port it?"],
+  ],
+  url: "http://localhost:5173/design/workbench",
+  stage: C_CHANGED,
+  coach: true,
+  note: "Left pane changed, right pane did not. That gap is the proposal.",
+},
+{
+  nav: "Port it to the twin",
+  tag: "Do",
+  title: "Say yes to the dark twin every time",
+  lede: "Light and dark are two files. A change in one is half a change.",
+  body: `<ul>
+    <li><strong>Ask for both</strong> in the same breath: "and port it to dark".</li>
+    <li><strong>Then look at dark yourself.</strong> Colours that read fine on white can vanish on the dark background.</li>
+    <li><strong>Same for text size.</strong> Every screen has to hold at Medium and at Large.</li>
+  </ul>
+  <p class="rubric">Four views, one change: light Medium, light Large, dark Medium, dark Large. Ask Claude to show you all four.</p>`,
+  prompt: "Yes, port it to dark, then show me both at Medium and at Large.",
+  reply: [
+    ["tool", "Edited design/workbench/wireframes/dark-mode/orders/index.html"],
+    ["claude", "Both sorted by status now."],
+    ["claude", "At Large in dark, the status column clips. Light is fine. Do you want the column wider, or the label shortened?"],
+  ],
+  url: "http://localhost:5173/design/workbench",
+  stage: C_TWIN,
+  note: "Claude found the break before the checks did. That is what looking at all four views buys you.",
+},
+{
+  nav: "Run the checks",
+  tag: "Check",
+  title: "Ask for the full run and read the failures",
+  lede: "A battery of automatic checks covers accessibility and layout across both modes and both text sizes.",
+  body: `<ul>
+    <li><strong>Ask for the full run,</strong> not one screen or one mode. A partial run can report a pass it did not earn.</li>
+    <li><strong>Read the failures aloud to Claude.</strong> Each one names the check, the mode and the text size.</li>
+    <li><strong>Do not accept "mostly passing".</strong> Fix, rerun, and get a clean board before you hand it over.</li>
+  </ul>`,
+  prompt: "Make the status column wider so it holds at Large, then run the full checks on both modes.",
+  reply: [
+    ["tool", "Edited both files: status column given its own width"],
+    ["tool", "Running the full battery, light and dark, Medium and Large"],
+    ["claude", "Accessibility clean on all four. C4 now passes: nothing clips at Large."],
+    ["ok", "8 of 8 checks pass."],
+  ],
+  url: "http://localhost:5173/design/workbench",
+  stage: C_GATE,
+  note: "The board shown here is the failing run, before the fix. Ask for it again after every change.",
+},
+{
+  nav: "Record and hand back",
+  tag: "Do",
+  title: "Add a dated note, then mark it ready",
+  lede: "The handoff for an existing screen is a new dated section, never a rewrite of what is there.",
+  body: `<ul>
+    <li><strong>Add, never overwrite.</strong> The old sections are the record of why the screen was the way it was.</li>
+    <li><strong>Say what you changed and why,</strong> in one short paragraph. That is what the developer ports from.</li>
+    <li><strong>Then mark it ready for review.</strong> Same as a new screen: that is the signal someone picks it up.</li>
+  </ul>
+  <p class="rubric">Your work stays on your laptop until a developer takes it. Nothing you do here reaches anyone until you say ready.</p>`,
+  prompt: "Add a dated note about the sort change and the column width, then mark it ready for review.",
+  reply: [
+    ["tool", "Appended §61 to design/workbench/wireframes/light-mode/HANDOFF.md"],
+    ["tool", "workbench.json → status: \"ready-for-review\""],
+    ["ok", "Marked ready. Existing sections untouched."],
+    ["claude", "The note says what changed, why, and that all four views pass. The developer ports it into the product from there."],
+  ],
+  url: "http://localhost:5173/design/workbench",
+  stage: C_DONE,
+  rules: true,
+  note: "One change, both modes, both sizes, checks clean, reason written down. That is a finished round.",
+},
+];
+
+const TRACKS = {
+  new: {
+    steps: STEPS_NEW,
+    head: "9 steps, about 12 minutes",
+    title: "Design a new screen in the Workbench",
+    lede: "You describe the screen. Claude builds it. The Workbench shows your version and the developer's version side by side until they match, then the screen ships.",
+  },
+  change: {
+    steps: STEPS_CHANGE,
+    head: "6 steps, about 8 minutes",
+    title: "Change a screen that already exists",
+    lede: "Same loop as a new screen, with two extra obligations: the dark twin is a separate file, and the checks have to pass before you hand it back.",
+  },
+};
+
+/* ───────────────────────── engine ───────────────────────── */
+
+let track = 'new';
+let i = 0;
+const SEEN = { new: new Set(), change: new Set() };
+const POS  = { new: 0, change: 0 };
+const steps = () => TRACKS[track].steps;
+const seen  = () => SEEN[track];
+
+const railEl   = document.getElementById('rail');
+const progress = document.getElementById('progress');
+const kicker   = document.getElementById('stepKicker');
+const tagEl    = document.getElementById('stepTag');
+const titleEl  = document.getElementById('stepTitle');
+const ledeEl   = document.getElementById('stepLede');
+const bodyEl   = document.getElementById('stepBody');
+const appEl    = document.getElementById('app');
+const threadEl = document.getElementById('thread');
+const compEl   = document.getElementById('composer');
+const stageEl  = document.getElementById('stage');
+const urlEl    = document.getElementById('stageUrl');
+const noteEl   = document.getElementById('stageNote');
+const coachCard = document.getElementById('coachCard');
+
+function buildRail() {
+  railEl.innerHTML = '';
+  steps().forEach((s, n) => {
+    const b = document.createElement('button');
+    b.className = 'step-btn';
+    b.innerHTML = `<span class="num">${n + 1}</span><span>${s.nav}</span>`;
+    b.onclick = () => go(n);
+    railEl.appendChild(b);
+  });
+  document.getElementById('railHead').textContent = TRACKS[track].head;
+  document.getElementById('pageTitle').textContent = TRACKS[track].title;
+  document.getElementById('pageLede').textContent = TRACKS[track].lede;
+}
+
+document.getElementById('trackSwitch').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-track]');
+  if (!b || b.dataset.track === track) return;
+  POS[track] = i;
+  run = null; typing = false;
+  track = b.dataset.track;
+  i = POS[track];
+  [...document.querySelectorAll('#trackSwitch button')]
+    .forEach(x => x.setAttribute('aria-pressed', String(x.dataset.track === track)));
+  buildRail();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+const RULES_HTML = `
+  <div class="card rules" style="margin-top:14px">
+    <h3>Three rules that keep you safe</h3>
+    <ul>
+      <li><strong>You edit your screen, never the product's code.</strong> If a change needs that, Claude writes it down for David instead of doing it.</li>
+      <li><strong>Nothing leaves your laptop.</strong> Design sessions save locally and never publish. Someone else does that deliberately.</li>
+      <li><strong>One screen at a time.</strong> Two active screens means neither gets finished.</li>
+    </ul>
+  </div>`;
+
+function render() {
+  const s = steps()[i];
+
+  [...railEl.children].forEach((b, n) => {
+    b.setAttribute('aria-current', n === i ? 'true' : 'false');
+    b.classList.toggle('done', seen().has(n) && n !== i);
+  });
+  progress.textContent = `Step ${i + 1} of ${steps().length}`;
+
+  kicker.textContent = `Step ${i + 1}`;
+  tagEl.textContent = s.tag;
+  titleEl.textContent = s.title;
+  ledeEl.textContent = s.lede;
+  bodyEl.innerHTML = s.body + (s.rules ? RULES_HTML : '');
+
+  run = null;          // cancel any play still in flight
+  typing = false;
+  threadEl.innerHTML = '';
+  compEl.innerHTML = '';
+  appEl.hidden = !s.prompt;
+  coachCard.hidden = !s.coach;
+
+  if (s.prompt) {
+    const hint = document.createElement('div');
+    hint.style.cssText = 'margin:auto;color:var(--fg-3);font-size:12.5px;text-align:center';
+    hint.textContent = 'Press the button below to play this exchange.';
+    threadEl.appendChild(hint);
+
+    const send = document.createElement('button');
+    send.className = 'chip-btn primary';
+    send.textContent = `Send: “${s.prompt.length > 54 ? s.prompt.slice(0, 54) + '…' : s.prompt}”`;
+    send.onclick = () => play(send);
+    compEl.appendChild(send);
+  } else {
+    seen().add(i);
+  }
+
+  urlEl.textContent = s.url;
+  const played = seen().has(i);
+  stageEl.innerHTML = played ? s.stage : lastStage();
+  noteEl.textContent = played ? (s.note || '') : 'Send the message to see what changes.';
+
+  document.getElementById('prevBtn').disabled = i === 0;
+  document.getElementById('nextBtn').disabled = i === steps().length - 1;
+}
+
+function lastStage() {
+  for (let n = i - 1; n >= 0; n--) if (seen().has(n)) return steps()[n].stage;
+  return S_APP_EMPTY;
+}
+
+let typing = false;
+let run = null;   // the play in flight: { s, btn, n }
+
+/* Background tabs throttle timers to a crawl. Whenever the page is hidden,
+   or the user leaves mid-play, the sequence completes at once. */
+document.addEventListener('visibilitychange', () => { if (document.hidden && run) finishRun(); });
+
+function addMsg(kind, text) {
+  const p = document.createElement('div');
+  p.className = 'msg ' + (kind === 'you2' ? 'you' : kind);
+  p.textContent = text;
+  threadEl.appendChild(p);
+  threadEl.scrollTop = threadEl.scrollHeight;
+}
+
+function finishRun() {
+  if (!run) return;
+  const { s, btn } = run;
+  const you = threadEl.querySelector('.msg.you');
+  if (you) { you.textContent = s.prompt; }
+  while (run.n < s.reply.length) addMsg(...s.reply[run.n++]);
+  run = null;
+  typing = false;
+  seen().add(i);
+  stageEl.innerHTML = s.stage;
+  noteEl.textContent = s.note || '';
+  [...railEl.children][i].classList.add('done');
+  btn.disabled = false;
+  btn.textContent = 'Replay';
+}
+
+function play(btn) {
+  if (typing) return;
+  typing = true;
+  btn.disabled = true;
+  const s = steps()[i];
+  threadEl.innerHTML = '';
+  run = { s, btn, n: 0 };
+
+  if (document.hidden) {          // no animation worth watching in a background tab
+    addMsg('you', s.prompt);
+    return finishRun();
+  }
+
+  typeMsg(s.prompt, () => {
+    (function next() {
+      if (!run) return;
+      if (run.n >= s.reply.length) return finishRun();
+      const [kind, text] = s.reply[run.n++];
+      addMsg(kind, text);
+      setTimeout(next, kind === 'tool' ? 380 : 640);
+    })();
+  });
+}
+
+function typeMsg(text, done) {
+  const p = document.createElement('div');
+  p.className = 'msg you';
+  const span = document.createElement('span');
+  const caret = document.createElement('span');
+  caret.className = 'caret';
+  caret.textContent = ' ';
+  p.append(span, caret);
+  threadEl.appendChild(p);
+  let n = 0;
+  const chunk = Math.max(1, Math.ceil(text.length / 45));
+  (function tick() {
+    if (!run) return;
+    if (n >= text.length) { caret.remove(); return done(); }
+    span.textContent += text.slice(n, n + chunk);
+    n += chunk;
+    setTimeout(tick, 20);
+  })();
+}
+
+function go(n) {
+  i = Math.max(0, Math.min(steps().length - 1, n));
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.getElementById('nextBtn').onclick = () => go(i + 1);
+document.getElementById('prevBtn').onclick = () => go(i - 1);
+
+/* ───────────────────────── prompt coach ───────────────────────── */
+
+const TASTE = ['nice','nicer','nicely','better','cleaner','clean up','pretty','prettier','modern','sleek','pop','beautiful','fresh','polish','improve','tidy','professional','cool'];
+const THINGS = ['tile','tiles','card','cards','column','columns','row','rows','table','header','heading','title','button','list','chart','tab','tabs','filter','panel','sidebar','nav','label','pill','chip','badge','count','number','text','field','fields','screen','page','top','footer','icon','map','form','input','menu','banner','modal','tooltip','legend','axis','summary','section'];
+const OUTCOME = ['so that','so ','because','instead','first','before','after','above','below','next to','wider','narrower','taller','shorter','bigger','smaller','left','right','top','bottom','order','sort','group','remove','move','show','hide','stack','align','fit','scroll','same','match','read','see','scan','compare','notice','reach','one line','wrap'];
+
+document.getElementById('coachBtn').onclick = () => {
+  const raw = document.getElementById('coachInput').value.trim();
+  const v = document.getElementById('verdict');
+  if (!raw) { v.className = 'verdict show work'; v.innerHTML = '<b>Nothing to check yet.</b>Type what you would say to Claude.'; return; }
+
+  const t = raw.toLowerCase();
+  const names   = THINGS.some(w => new RegExp('\\b' + w + '\\b').test(t));
+  const outcome = OUTCOME.some(w => t.includes(w));
+  const taste   = TASTE.filter(w => t.includes(w));
+  const long    = raw.split(/\s+/).length >= 8;
+
+  const misses = [];
+  if (!names)   misses.push('Name the element. Which tile, column, row or block are you talking about?');
+  if (!outcome) misses.push('Say what should be true after the change. Wider, first, grouped, on one line, easier to compare.');
+  if (taste.length) misses.push(`Cut the taste word${taste.length > 1 ? 's' : ''}: “${taste.join('”, “')}”. Say the outcome that word stands in for.`);
+  if (!long && !misses.length) misses.push('Add the reason. One clause of why turns a tweak into a decision Claude can defend.');
+
+  if (!misses.length) {
+    v.className = 'verdict show good';
+    v.innerHTML = '<b>Send it.</b>You named the thing and said what should be true after. Claude can act on this without guessing.';
+  } else {
+    v.className = 'verdict show work';
+    v.innerHTML = '<b>Close. Fix ' + misses.length + ':</b><ul>' + misses.map(m => `<li>${m}</li>`).join('') + '</ul>';
+  }
+};
+
+document.getElementById('coachExample').onclick = () => {
+  document.getElementById('coachInput').value =
+    "The risk column is the reason anyone opens this screen, but it sits last. Move it next to the field name so it reads first, and keep the table on one line at the Large text size.";
+  document.getElementById('coachBtn').click();
+};
+
+buildRail();
+document.querySelector('#trackSwitch button[data-track="new"]').setAttribute('aria-pressed','true');
+document.querySelector('#trackSwitch button[data-track="change"]').setAttribute('aria-pressed','false');
+render();
+</script>
+</body>
+</html>
